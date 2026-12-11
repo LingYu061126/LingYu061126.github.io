@@ -235,6 +235,32 @@
     box-shadow: 0 20px 44px hsla(var(--hue), 32%, 18%, .28);
   }
 
+  .soul-prose .soul-figure-twin {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(.8rem, 2vw, 1.2rem);
+  }
+
+  .soul-prose .soul-figure-twin-item {
+    min-width: 0;
+    transition: transform .55s cubic-bezier(.2, .7, .2, 1), filter .55s;
+  }
+
+  .soul-prose .soul-figure-twin-item:hover {
+    transform: translateY(-4px) rotate(-.35deg);
+  }
+
+  .soul-prose .soul-figure-twin-item:nth-child(2):hover {
+    transform: translateY(-4px) rotate(.35deg);
+  }
+
+  .soul-prose .soul-figure-twin img {
+    width: 100%;
+    margin: 0;
+    border-radius: 14px;
+    box-shadow: 0 16px 42px hsla(var(--hue), 36%, 20%, .18);
+  }
+
   .soul-prose .soul-figure--single {
     width: min(430px, 100%);
     margin-right: auto;
@@ -456,6 +482,13 @@
       width: min(172px, 58%);
       margin-top: .25rem;
       margin-bottom: .4rem;
+    }
+
+    .soul-prose .soul-figure-twin {
+      grid-template-columns: 1fr;
+      width: min(340px, 100%);
+      margin-right: auto;
+      margin-left: auto;
     }
 
     .soul-prose .soul-video-play {
