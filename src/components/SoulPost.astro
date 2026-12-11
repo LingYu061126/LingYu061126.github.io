@@ -1,0 +1,555 @@
+---
+/**
+ * 只在这篇“注入灵魂”里挂载的阅读增强：
+ * 滚动进度条、段落/插图的入场动画、结尾视频的播放遮罩。
+ */
+---
+
+<div class="soul-progress" data-soul-progress aria-hidden="true"></div>
+
+<style is:global>
+  .soul-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 60;
+    height: 3px;
+    pointer-events: none;
+  }
+
+  .soul-progress::before {
+    content: "";
+    display: block;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      hsl(var(--hue), 66%, 70%),
+      var(--primary) 55%,
+      hsl(calc(var(--hue) + 42), 72%, 69%)
+    );
+    box-shadow: 0 0 14px hsla(var(--hue), 82%, 66%, .72);
+    transform: scaleX(var(--soul-progress, 0));
+    transform-origin: 0 50%;
+    transition: transform .14s linear;
+  }
+
+  /* ---------- 文章头部 ---------- */
+
+  .soul-article .article-head {
+    position: relative;
+    animation: soul-head-in 1s cubic-bezier(.2, .72, .2, 1) both;
+  }
+
+  .soul-article .article-head::after {
+    content: "";
+    display: block;
+    width: 132px;
+    height: 2px;
+    margin: 1.25rem auto 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, var(--primary), transparent);
+    animation: soul-underline 4.6s ease-in-out infinite;
+  }
+
+  .soul-seal-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .42rem;
+    margin-top: .55rem;
+    padding: .18rem .66rem;
+    border: 1px solid hsla(var(--hue), 62%, 62%, .42);
+    border-radius: 999px;
+    background: hsla(var(--hue), 45%, 98%, .72);
+    color: hsl(var(--hue), 58%, 44%);
+    box-shadow: 0 4px 16px hsla(var(--hue), 40%, 30%, .12);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font-family: Inter, ui-sans-serif, system-ui, "Noto Sans SC", sans-serif;
+    font-size: .66rem;
+    font-weight: 600;
+    letter-spacing: .16em;
+  }
+
+  :root[data-theme="dark"] .soul-seal-badge {
+    background: hsla(var(--hue), 20%, 12%, .64);
+    color: hsl(var(--hue), 80%, 78%);
+  }
+
+  .soul-seal-badge::before {
+    content: "✦";
+    animation: soul-pulse 3s ease-in-out infinite;
+  }
+
+  /* ---------- 正文 ---------- */
+
+  .soul-prose {
+    box-shadow:
+      var(--shadow),
+      0 0 0 1px hsla(var(--hue), 68%, 66%, .07),
+      0 30px 90px hsla(var(--hue), 46%, 24%, .07);
+  }
+
+  .soul-prose .soul-credit {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    margin: 0 0 2.1rem;
+    color: var(--muted);
+    font-family: Inter, ui-sans-serif, system-ui, "Noto Sans SC", sans-serif;
+    font-size: .7rem;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+  }
+
+  .soul-prose .soul-credit-label {
+    white-space: nowrap;
+  }
+
+  .soul-prose .soul-credit-rule {
+    position: relative;
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, hsla(var(--hue), 50%, 55%, .45), transparent);
+  }
+
+  .soul-prose .soul-credit-rule::after {
+    content: "";
+    position: absolute;
+    top: -2px;
+    right: 0;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--primary);
+    box-shadow: 0 0 10px var(--primary);
+  }
+
+  .soul-prose .soul-credit strong {
+    color: var(--text);
+    font-size: .82rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+  }
+
+  .soul-prose hr {
+    position: relative;
+    width: min(270px, 64%);
+    height: 1px;
+    margin: 3.2rem auto;
+    border: 0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--line) 18%,
+      var(--primary) 50%,
+      var(--line) 82%,
+      transparent
+    );
+    overflow: visible;
+  }
+
+  .soul-prose hr::after {
+    content: "✦";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    padding: 0 .72rem;
+    background: var(--glass-article-bg);
+    color: var(--primary);
+    font-size: .72rem;
+    line-height: 1;
+    animation: soul-break 9s ease-in-out infinite;
+  }
+
+  /* ---------- 插图 ---------- */
+
+  .soul-prose .soul-figure {
+    position: relative;
+    margin: 2.7rem 0;
+  }
+
+  .soul-prose .soul-figure img {
+    margin: 0;
+    border-radius: 14px;
+  }
+
+  .soul-prose .soul-figure--duo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: center;
+    gap: clamp(.9rem, 2.2vw, 1.5rem);
+  }
+
+  .soul-prose .soul-figure-main {
+    flex: 0 1 430px;
+    min-width: 0;
+  }
+
+  .soul-prose .soul-figure-main img {
+    width: 100%;
+    border-radius: 14px;
+    box-shadow: 0 18px 48px hsla(var(--hue), 38%, 22%, .2);
+  }
+
+  .soul-prose .soul-figure-side {
+    position: relative;
+    flex: 0 0 clamp(120px, 23%, 184px);
+    margin-bottom: 1rem;
+    padding: .5rem .5rem 1.45rem;
+    border-radius: 5px;
+    background: #fff;
+    box-shadow: 0 14px 34px hsla(var(--hue), 32%, 18%, .24);
+    transform: rotate(4.5deg);
+    transition: transform .55s cubic-bezier(.2, .7, .2, 1), box-shadow .55s;
+  }
+
+  .soul-prose .soul-figure-side::after {
+    content: "China Hachimi";
+    position: absolute;
+    right: 0;
+    bottom: .34rem;
+    left: 0;
+    color: #8d829b;
+    font-family: "Segoe Script", "Bradley Hand", "Noto Serif SC", cursive;
+    font-size: .58rem;
+    letter-spacing: .04em;
+    text-align: center;
+  }
+
+  .soul-prose .soul-figure-side img {
+    width: 100%;
+    border-radius: 2px;
+  }
+
+  .soul-prose .soul-figure-side:hover {
+    transform: rotate(.6deg) translateY(-5px) scale(1.025);
+    box-shadow: 0 20px 44px hsla(var(--hue), 32%, 18%, .28);
+  }
+
+  .soul-prose .soul-figure--single {
+    width: min(430px, 100%);
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  .soul-prose .soul-figure--single img {
+    width: 100%;
+    box-shadow: 0 16px 44px hsla(var(--hue), 36%, 20%, .18);
+  }
+
+  .soul-prose .soul-figure--meme {
+    width: min(390px, 100%);
+  }
+
+  .soul-prose .soul-figure-index {
+    position: absolute;
+    top: -1.05rem;
+    left: .1rem;
+    color: var(--primary);
+    font-family: Inter, ui-sans-serif, system-ui, "Noto Sans SC", sans-serif;
+    font-size: .6rem;
+    font-weight: 700;
+    letter-spacing: .24em;
+    opacity: .85;
+  }
+
+  .soul-prose .soul-figure figcaption {
+    flex: 0 0 100%;
+    margin-top: .15rem;
+    color: var(--muted);
+    font-family: Inter, ui-sans-serif, system-ui, "Noto Sans SC", sans-serif;
+    font-size: .76rem;
+    line-height: 1.75;
+    letter-spacing: .015em;
+    text-align: center;
+  }
+
+  /* ---------- 结尾 ---------- */
+
+  .soul-prose .soul-end {
+    margin: 3.1rem 0 1.2rem;
+    color: var(--muted);
+    font-family: Inter, ui-sans-serif, system-ui, "Noto Sans SC", sans-serif;
+    font-size: .68rem;
+    letter-spacing: .32em;
+    text-align: center;
+  }
+
+  .soul-prose .soul-end span {
+    color: var(--primary);
+  }
+
+  .soul-prose .soul-video {
+    position: relative;
+    margin: 3.2rem 0 1.2rem;
+  }
+
+  .soul-prose .soul-video video {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+    background: #08070d;
+    box-shadow:
+      0 22px 60px hsla(var(--hue), 42%, 16%, .24),
+      0 0 0 1px hsla(var(--hue), 60%, 68%, .16);
+  }
+
+  .soul-prose .soul-video-index {
+    position: absolute;
+    top: -1.1rem;
+    left: .1rem;
+    color: var(--primary);
+    font-family: Inter, ui-sans-serif, system-ui, "Noto Sans SC", sans-serif;
+    font-size: .6rem;
+    font-weight: 700;
+    letter-spacing: .24em;
+    opacity: .85;
+  }
+
+  .soul-prose .soul-video-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, .55);
+    border-radius: 50%;
+    background: rgba(22, 17, 38, .42);
+    color: #fff;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 0 0 8px rgba(255, 255, 255, .07);
+    transition: opacity .35s, transform .35s, background .35s;
+  }
+
+  .soul-prose .soul-video-play span {
+    margin-left: .16rem;
+  }
+
+  .soul-prose .soul-video-play::after {
+    content: "";
+    position: absolute;
+    inset: -10px;
+    border: 1px solid rgba(255, 255, 255, .28);
+    border-radius: 50%;
+    animation: soul-ripple 2.6s ease-out infinite;
+  }
+
+  .soul-prose .soul-video-play:hover {
+    background: rgba(22, 17, 38, .58);
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+
+  .soul-prose .soul-video.is-playing .soul-video-play {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(.9);
+  }
+
+  .soul-prose .soul-video figcaption {
+    margin-top: .9rem;
+    color: var(--muted);
+    font-family: Inter, ui-sans-serif, system-ui, "Noto Sans SC", sans-serif;
+    font-size: .74rem;
+    line-height: 1.7;
+    text-align: center;
+  }
+
+  /* ---------- 入场动画 ---------- */
+
+  .soul-prose .soul-reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(5px);
+    transition:
+      opacity .88s cubic-bezier(.2, .7, .2, 1),
+      transform .88s cubic-bezier(.2, .7, .2, 1),
+      filter .88s cubic-bezier(.2, .7, .2, 1);
+    transition-delay: var(--soul-delay, 0ms);
+  }
+
+  .soul-prose .soul-reveal.is-in {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  @keyframes soul-head-in {
+    from { opacity: 0; transform: translateY(14px); filter: blur(4px); }
+    to { opacity: 1; transform: none; filter: none; }
+  }
+
+  @keyframes soul-underline {
+    0%, 100% { transform: scaleX(.72); opacity: .5; }
+    50% { transform: scaleX(1); opacity: 1; }
+  }
+
+  @keyframes soul-break {
+    0%, 100% { opacity: .55; transform: translate(-50%, -50%) rotate(0deg); }
+    50% { opacity: 1; transform: translate(-50%, -50%) rotate(90deg); }
+  }
+
+  @keyframes soul-ripple {
+    0% { opacity: .7; transform: scale(.82); }
+    100% { opacity: 0; transform: scale(1.35); }
+  }
+
+  @media (max-width: 640px) {
+    .soul-prose .soul-figure--duo {
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .soul-prose .soul-figure-main {
+      flex-basis: auto;
+      width: 100%;
+    }
+
+    .soul-prose .soul-figure-side {
+      flex-basis: auto;
+      width: min(172px, 58%);
+      margin-top: .25rem;
+      margin-bottom: .4rem;
+    }
+
+    .soul-prose .soul-video-play {
+      width: 54px;
+      height: 54px;
+      font-size: .95rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .soul-article .article-head,
+    .soul-article .article-head::after,
+    .soul-seal-badge::before,
+    .soul-prose hr::after,
+    .soul-prose .soul-video-play::after {
+      animation: none !important;
+    }
+
+    .soul-prose .soul-reveal {
+      opacity: 1 !important;
+      transform: none !important;
+      filter: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  type SoulVideo = HTMLVideoElement;
+
+  const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+  const enhanceVideos = (root: ParentNode) => {
+    root.querySelectorAll<HTMLElement>('[data-soul-video]').forEach((figure) => {
+      if (figure.dataset.soulVideoReady === 'true') return;
+      const video = figure.querySelector<SoulVideo>('video');
+      const button = figure.querySelector<HTMLButtonElement>('[data-soul-video-play], .soul-video-play');
+      if (!video) return;
+      figure.dataset.soulVideoReady = 'true';
+
+      button?.addEventListener('click', () => {
+        void video.play();
+      });
+      video.addEventListener('play', () => figure.classList.add('is-playing'));
+      video.addEventListener('pause', () => figure.classList.remove('is-playing'));
+      video.addEventListener('ended', () => figure.classList.remove('is-playing'));
+    });
+  };
+
+  const revealSoulContent = (root: HTMLElement) => {
+    if (root.dataset.soulEnhanced === 'true') return;
+    root.dataset.soulEnhanced = 'true';
+
+    const items = Array.from(root.children).filter((element): element is HTMLElement => {
+      if (!(element instanceof HTMLElement)) return false;
+      return !element.classList.contains('soul-credit')
+        && !element.classList.contains('soul-end')
+        && element.tagName !== 'HR';
+    });
+
+    enhanceVideos(root);
+
+    if (!('IntersectionObserver' in window)) {
+      items.forEach((element) => element.classList.add('is-in'));
+      return;
+    }
+
+    items.forEach((element, index) => {
+      element.classList.add('soul-reveal');
+      element.style.setProperty('--soul-delay', `${Math.min(index % 4, 3) * 60}ms`);
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-in');
+        observer.unobserve(entry.target);
+      });
+    }, {
+      threshold: 0.12,
+      rootMargin: '0px 0px -7% 0px',
+    });
+
+    items.forEach((element) => observer.observe(element));
+  };
+
+  const updateSoulProgress = () => {
+    const bar = document.querySelector<HTMLElement>('[data-soul-progress]');
+    if (!bar) return;
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = scrollable > 0 ? clamp(window.scrollY / scrollable, 0, 1) : 0;
+    bar.style.setProperty('--soul-progress', ratio.toFixed(4));
+  };
+
+  let progressFrame = 0;
+  const onSoulScroll = () => {
+    if (progressFrame) return;
+    progressFrame = window.requestAnimationFrame(() => {
+      progressFrame = 0;
+      updateSoulProgress();
+    });
+  };
+
+  const bootSoulReading = () => {
+    if (!document.querySelector('[data-soul-progress]')) return;
+    if (!(window as unknown as { __soulProgressBound?: boolean }).__soulProgressBound) {
+      (window as unknown as { __soulProgressBound?: boolean }).__soulProgressBound = true;
+      window.addEventListener('scroll', onSoulScroll, { passive: true });
+      window.addEventListener('resize', onSoulScroll, { passive: true });
+    }
+    updateSoulProgress();
+
+    const prose = document.querySelector<HTMLElement>('.soul-prose');
+    if (!prose) return;
+    // 受密码保护时，正文会在解封后通过 soul:unlocked 事件注入
+    if (!prose.querySelector('[data-soul-gate]')) revealSoulContent(prose);
+  };
+
+  document.addEventListener('soul:unlocked', (event) => {
+    const root = (event as CustomEvent<{ root?: HTMLElement }>).detail?.root;
+    if (root) {
+      revealSoulContent(root);
+      onSoulScroll();
+      const badge = document.querySelector<HTMLElement>('.soul-seal-badge');
+      if (badge) badge.textContent = '已解封 · 灵魂档案';
+    }
+  });
+
+  document.addEventListener('astro:page-load', bootSoulReading);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootSoulReading, { once: true });
+  } else {
+    bootSoulReading();
+  }
+</script>

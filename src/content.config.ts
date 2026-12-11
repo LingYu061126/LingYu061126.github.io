@@ -14,6 +14,7 @@ const posts = defineCollection({
     categories: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
     katex: z.boolean().optional(),
+    protected: z.boolean().default(false),
   }),
 });
 

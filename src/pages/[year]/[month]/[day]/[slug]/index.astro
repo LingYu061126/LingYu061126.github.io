@@ -7,6 +7,10 @@ import WalineComments from '../../../../../components/WalineComments.astro';
 import MatrixTransform from '../../../../../components/MatrixTransform.astro';
 import PwmModulation from '../../../../../components/PwmModulation.astro';
 import PowerFrequencyRegulation from '../../../../../components/PowerFrequencyRegulation.astro';
+import PasswordGate from '../../../../../components/PasswordGate.astro';
+import SoulPost from '../../../../../components/SoulPost.astro';
+import { sealSoulHtml } from '../../../../../lib/soul';
+import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 
 function postPath(post: { data: { date: Date; slug: string } }) {
   const [year, month, day] = new Intl.DateTimeFormat('en-CA', {
@@ -27,6 +31,10 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
+const isSoulPost = post.data.slug === '注入灵魂';
+const soulPayload = post.data.protected ? await sealSoulHtml(
+  (await (await createMarkdownProcessor({})).render(post.body ?? '')).code,
+) : undefined;
 const allPosts = (await getCollection('posts', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const chronological = [...allPosts].reverse();
@@ -47,19 +55,21 @@ const relatedPosts = allPosts
 const articlePath = postPath(post);
 ---
 <BaseLayout title={post.data.title} description={post.data.description}>
-  <article class="article-shell">
+  <article class:list={['article-shell', isSoulPost && 'soul-article']} data-pagefind-ignore={post.data.protected ? true : undefined}>
     <header class="article-head">
       <div class="chips">{post.data.tags.map((tag) => <a href={`/tags/${encodeURIComponent(tag)}/`}>#{tag}</a>)}</div>
       <h1>{post.data.title}</h1>
+      {post.data.protected && <span class="soul-seal-badge">已加封 · 需要密码</span>}
       <p><time datetime={post.data.date.toISOString()}>发布于 {formatDate(post.data.date)}</time>{siteConfig.features.showReadingTime && <> · 约 {Math.max(1, Math.ceil((post.body?.length ?? 0) / 700))} 分钟阅读</>}{siteConfig.features.showVisitorStats && <> · <span id="busuanzi_container_page_pv">阅读 <span id="busuanzi_page_pv">--</span></span></>}</p>
     </header>
     <div class="article-grid">
       <div>
-        <div class="prose" data-pagefind-body>
+        <div class:list={['prose', isSoulPost && 'soul-prose']} data-pagefind-body={post.data.protected ? undefined : true}>
+          {isSoulPost && <SoulPost />}
           {post.data.slug === '矩阵与线性变换' && <MatrixTransform />}
           {post.data.slug === 'PWM调制法' && <PwmModulation />}
           {post.data.slug === '电力系统频率调整系数' && <PowerFrequencyRegulation />}
-          <Content />
+          {post.data.protected && soulPayload ? <PasswordGate payload={soulPayload} /> : <Content />}
         </div>
         <section class="article-copyright glass-card" aria-label="文章版权信息">
           <dl>
