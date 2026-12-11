@@ -88,6 +88,14 @@
       0 30px 90px hsla(var(--hue), 46%, 24%, .07);
   }
 
+  .prose.soul-prose {
+    padding: clamp(1.5rem, 5vw, 3.6rem);
+  }
+
+  .soul-prose .soul-gate-content > p:not(.soul-credit):not(.soul-ps):not(.soul-end) {
+    text-indent: 2em;
+  }
+
   .soul-prose .soul-credit {
     display: flex;
     align-items: center;
@@ -281,23 +289,33 @@
   }
 
   .soul-prose .soul-ps {
-    margin: 2.4rem 0 0;
-    padding: .9rem 1.15rem;
+    margin: 2.5rem 0 0;
+    padding: 1.05rem 1.35rem;
     border-left: 3px solid var(--primary);
     border-radius: 0 12px 12px 0;
-    background: var(--primary-soft);
-    color: var(--muted);
+    background: hsla(var(--hue), 55%, 98%, .84);
+    color: hsl(var(--hue), 12%, 33%);
+    box-shadow: 0 10px 28px hsla(var(--hue), 35%, 24%, .08);
     font-family: Inter, ui-sans-serif, system-ui, "Noto Sans SC", sans-serif;
     font-size: .82rem;
     line-height: 1.9;
     letter-spacing: .01em;
   }
 
+  :root[data-theme="dark"] .soul-prose .soul-ps {
+    background: hsla(var(--hue), 18%, 12%, .68);
+    color: hsl(var(--hue), 12%, 78%);
+  }
+
   .soul-prose .soul-ps-label {
     margin-right: .35rem;
-    color: var(--primary);
+    color: hsl(var(--hue), 60%, 46%);
     font-weight: 800;
     letter-spacing: .08em;
+  }
+
+  :root[data-theme="dark"] .soul-prose .soul-ps-label {
+    color: hsl(var(--hue), 75%, 76%);
   }
 
   .soul-prose .soul-video {
