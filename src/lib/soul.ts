@@ -11,7 +11,7 @@ import { createCipheriv, pbkdf2Sync, randomBytes } from 'node:crypto';
  */
 const env = (import.meta.env ?? {}) as Record<string, string | undefined>;
 export const soulPostPassword =
-  env.SOUL_POST_PASSWORD || process.env.SOUL_POST_PASSWORD || 'zhurulinghun';
+  env.SOUL_POST_PASSWORD || process.env.SOUL_POST_PASSWORD || 'xiao206';
 
 export const SOUL_PBKDF2_ITERATIONS = 200_000;
 
